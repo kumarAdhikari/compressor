@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+# 200 KB Compressor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small web app that shrinks **PNG**, **JPEG**, and **PDF** files toward a **200 KB** output cap. Everything runs **in the browser**—files are not uploaded to any server.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Drag-and-drop or click to choose a file
+- **Images**: JPEG output with tuned quality and resolution until under 200 KB when possible. PNGs with transparency are flattened on a **white** background.
+- **PDFs**: Pages are rasterized and rebuilt as a new PDF of embedded JPEGs; quality and render scale are reduced until the whole file is under 200 KB when possible. Long or detailed PDFs may look soft at that size.
+- If 200 KB is not reachable without unacceptable loss, the app still offers the **smallest** result it could produce and explains that in the UI.
 
-## React Compiler
+## Requirements
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [Node.js](https://nodejs.org/) 20+ (aligned with toolchain expectations for Vite 8 and pdf.js)
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install    # install dependencies
+npm run dev    # local dev server (Vite)
+npm run build  # typecheck + production build to dist/
+npm run preview # serve the production build locally
+npm run lint   # ESLint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Tech stack
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- [Vite](https://vitejs.dev/) 8, [React](https://react.dev/) 19, TypeScript
+- [Tailwind CSS](https://tailwindcss.com/) v4 (`@tailwindcss/vite`)
+- [pdf.js](https://mozilla.github.io/pdf.js/) (`pdfjs-dist`) for rendering PDFs
+- [pdf-lib](https://pdf-lib.js.org/) for writing the compressed PDF
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Deploy
+
+The output is static assets in `dist/`. Host on any static host (GitHub Pages, Netlify, Vercel, S3, etc.) with the default SPA fallback if you add client-side routing later (this app is a single page).
+
+## Privacy
+
+Compression uses your CPU and memory only in this tab. No analytics or file upload layer is included in this repository.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software under those terms.
+
+The Software is provided **as is**, without warranty of any kind. The authors are not responsible for any loss of data, quality of compressed output, or fitness for a particular purpose. You use this tool at your own risk.
